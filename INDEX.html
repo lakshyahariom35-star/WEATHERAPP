@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>World Weather App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', sans-serif;
+}
+body{
+    height:100vh;
+    background:url('https://images.unsplash.com/photo-1501973801540-537f08ccae7b') no-repeat center/cover;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+.overlay{
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,0.45);
+}
+.card{
+    position:relative;
+    width:420px;
+    padding:28px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter: blur(12px);
+    box-shadow:0 25px 50px rgba(0,0,0,0.4);
+    color:#fff;
+}
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+.inputs{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+input, select{
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    font-size:15px;
+    outline:none;
+}
+button{
+    grid-column:1/3;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    cursor:pointer;
+    background:linear-gradient(135deg,#00c6ff,#0072ff);
+    color:white;
+    transition:0.3s;
+}
+button:hover{
+    transform:scale(1.03);
+}
+.weather{
+    margin-top:22px;
+    display:none;
+    text-align:center;
+}
+.temp{
+    font-size:48px;
+    font-weight:bold;
+}
+.desc{
+    text-transform:capitalize;
+    margin-top:6px;
+}
+.extra{
+    margin-top:14px;
+    font-size:14px;
+    line-height:1.7;
+}
+.error{
+    text-align:center;
+    margin-top:12px;
+    color:#ffb3b3;
+}
+.footer{
+    text-align:center;
+    margin-top:15px;
+    font-size:12px;
+    opacity:0.8;
+}
+</style>
+</head>
+
+<body>
+<div class="overlay"></div>
+
+<div class="card">
+    <h1>🌍 World Weather</h1>
+
+    <div class="inputs">
+        <input id="city" placeholder="City / State (Ludhiana)">
+        <select id="country">
+            <option value="IN">India</option>
+            <option value="US">USA</option>
+            <option value="GB">UK</option>
+            <option value="FR">France</option>
+            <option value="CA">Canada</option>
+            <option value="AU">Australia</option>
+        </select>
+        <button onclick="getWeather()">Check Weather</button>
+    </div>
+
+    <div class="error" id="error"></div>
+
+    <div class="weather" id="weatherBox">
+        <div class="temp" id="temp"></div>
+        <div class="desc" id="desc"></div>
+        <div class="extra" id="extra"></div>
+    </div>
+
+    <div class="footer">
+        ⛅ Premium World Weather App
+    </div>
+</div>
+
+<script>
+const apiKey = "2a56af79494c63cbc90e013d3a195997"; // later active hoga
+
+function getWeather(){
+    const city = document.getElementById("city").value.trim();
+    const country = document.getElementById("country").value;
+    const error = document.getElementById("error");
+    const box = document.getElementById("weatherBox");
+
+    error.innerText = "";
+    box.style.display = "none";
+
+    if(city === ""){
+        error.innerText = "Please enter city name";
+        return;
+    }
+
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city},${country}&appid=${apiKey}&units=metric`;
+
+    fetch(url)
+    .then(r => r.json())
+    .then(d => {
+        if(d.cod !== 200){
+            error.innerText = "Waiting for API activation ⏳";
+            return;
+        }
+
+        box.style.display = "block";
+        document.getElementById("temp").innerText =
+            Math.round(d.main.temp) + "°C";
+
+        document.getElementById("desc").innerText =
+            d.weather[0].description;
+
+        document.getElementById("extra").innerHTML = `
+            Feels Like: ${Math.round(d.main.feels_like)}°C<br>
+            Humidity: ${d.main.humidity}%<br>
+            Wind: ${d.wind.speed} m/s
+        `;
+    })
+    .catch(()=>{
+        error.innerText = "Network error";
+    });
+}
+
+</script>
+</body>
+</html>
